@@ -1,0 +1,23 @@
+workflows:
+  android-build:
+    name: Build Debug APK
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      java: 17
+    scripts:
+      - name: Build APK
+        script: |
+          ls -la
+          SETTINGS_FILE=$(find . -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
+          if [ -n "$SETTINGS_FILE" ]; then
+            cd "$(dirname "$SETTINGS_FILE")"
+          fi
+          if [ -f "./gradlew" ] && [ -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+    artifacts:
+      - "**/*.apk"
